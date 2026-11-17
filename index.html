@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>听音识谱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* 布局：一个屏幕的教室投影工具——顶部控制条、中间超大音名、底部 88 键钢琴与历史记录 */
+:root {
+  --bg: #eef2f7;
+  --surface: #ffffff;
+  --ink: #141b2b;
+  --muted: #5d6880;
+  --line: #d3dae6;
+  --accent: #2f5bea;
+  --accent-soft: #dfe7fd;
+  --good: #1f9d63;
+  --warn: #d48a12;
+  --key-white: #ffffff;
+  --key-black: #1b2131;
+  --font-display: "Sora", "Noto Sans SC", system-ui, sans-serif;
+  --font-body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1220; --surface: #161d30; --ink: #eef2fb; --muted: #95a1bd; --line: #2a3450;
+    --accent: #7c9bff; --accent-soft: #23305a; --good: #43c98a; --warn: #f0b04a;
+    --key-white: #e9edf6; --key-black: #0a0e18; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: max(12px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-bottom, 0px));
+  display: flex; flex-direction: column; gap: 14px;
+}
+header { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { font-family: var(--font-display); font-weight: 800; font-size: 20px; letter-spacing: .01em; }
+.brand small { font-family: var(--font-body); font-weight: 400; font-size: 13px; color: var(--muted); margin-left: 8px; }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+button, select, input { font: inherit; color: inherit; }
+button {
+  border: 1px solid var(--line); background: var(--surface); padding: 8px 14px; border-radius: 10px; cursor: pointer;
+}
+button:hover { border-color: var(--accent); }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+button.primary.on { background: var(--surface); color: var(--ink); border-color: var(--line); }
+
+.stage {
+  flex: 1 1 auto; min-height: 300px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+  display: grid; grid-template-columns: 1fr; place-items: center; position: relative; padding: 24px 16px; overflow: hidden;
+}
+.status { position: absolute; top: 14px; left: 18px; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.dot.live { background: var(--good); box-shadow: 0 0 0 4px color-mix(in srgb, var(--good) 25%, transparent); }
+.freq { position: absolute; top: 14px; right: 18px; font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.readout { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; transition: opacity .25s; }
+.readout.idle { opacity: .35; }
+.note {
+  font-family: var(--font-display); font-weight: 800; line-height: 1;
+  font-size: clamp(88px, 22vw, 260px); letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+.note .acc { color: var(--accent); }
+.sub { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: clamp(20px, 3.4vw, 36px); }
+.solfege { font-family: var(--font-display); font-weight: 700; }
+.jianpu { font-family: var(--font-display); font-weight: 700; display: inline-flex; flex-direction: column; align-items: center; line-height: .9; color: var(--accent); }
+.jianpu .dots { font-size: .5em; letter-spacing: .1em; min-height: .6em; }
+.alt { font-size: .6em; color: var(--muted); }
+
+.meter { width: min(420px, 80%); margin-top: 14px; }
+.meter-track { position: relative; height: 10px; border-radius: 6px; background: linear-gradient(90deg, var(--warn), var(--good) 40%, var(--good) 60%, var(--warn)); opacity: .35; }
+.meter-wrap { position: relative; }
+.needle { position: absolute; top: -5px; width: 4px; height: 20px; border-radius: 2px; background: var(--ink); left: 50%; transform: translateX(-50%); transition: left .08s linear; }
+.meter-labels { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+.hint { color: var(--muted); font-size: 14px; max-width: 34em; text-align: center; }
+.error { color: #c0392b; font-weight: 500; }
+
+.history { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; min-height: 40px; align-items: center; }
+.history .label { font-size: 12px; color: var(--muted); letter-spacing: .06em; flex: none; }
+.chip { flex: none; font-family: var(--font-display); font-weight: 700; padding: 5px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--ink); font-size: 15px; }
+.chip:first-of-type { background: var(--accent); color: #fff; }
+
+.piano-wrap { overflow-x: auto; }
+.piano { position: relative; display: flex; height: 92px; min-width: 620px; user-select: none; touch-action: manipulation; }
+.wk { flex: 1 1 0; background: var(--key-white); border: 1px solid var(--line); border-radius: 0 0 5px 5px; position: relative; cursor: pointer; }
+.wk.mc::after { content: "C"; position: absolute; bottom: 4px; left: 0; right: 0; text-align: center; font-size: 9px; color: var(--muted); font-weight: 700; }
+.bk { position: absolute; top: 0; height: 58%; background: var(--key-black); border-radius: 0 0 4px 4px; z-index: 2; cursor: pointer; }
+.wk.hit, .bk.hit { background: var(--accent); }
+
+.settings { display: flex; gap: 18px; flex-wrap: wrap; align-items: center; font-size: 14px; color: var(--muted); }
+.settings label { display: flex; gap: 8px; align-items: center; }
+.settings select, .settings input[type=number] { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+.settings input[type=number] { width: 72px; }
+@media (prefers-reduced-motion: reduce) { .needle, .readout { transition: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">听音识谱<small>老师弹一个音，屏幕马上显示音名</small></div>
+  <div class="controls">
+    <button id="micBtn" class="primary" type="button">开始听音</button>
+    <button id="clearBtn" type="button">清空记录</button>
+    <button id="fsBtn" type="button">全屏</button>
+  </div>
+</header>
+
+<section class="stage" aria-live="polite">
+  <div class="status"><span id="dot" class="dot"></span><span id="statusText">麦克风未开启</span></div>
+  <div class="freq" id="freq">— Hz</div>
+  <div class="readout idle" id="readout">
+    <div class="note" id="note">C-1</div>
+    <div class="sub">
+      <span class="solfege" id="solfege">do</span>
+      <span class="jianpu" id="jianpu"><span class="dots" id="dotsUp"></span><span id="jpNum">1</span><span class="dots" id="dotsDown"></span></span>
+      <span class="alt" id="alt"></span>
+    </div>
+    <div class="meter" aria-hidden="true">
+      <div class="meter-wrap"><div class="meter-track"></div><div class="needle" id="needle"></div></div>
+      <div class="meter-labels"><span>低</span><span id="cents">0 音分</span><span>高</span></div>
+    </div>
+    <p class="hint" id="hint">点「开始听音」，允许使用麦克风。弹琴或唱歌时，这里会显示音名、唱名和简谱。也可以直接点下面的琴键试听。</p>
+  </div>
+</section>
+
+<div class="history" id="history"><span class="label">最近的音</span></div>
+
+<div class="piano-wrap"><div class="piano" id="piano" aria-label="钢琴键盘"></div></div>
+
+<div class="settings">
+  <label for="octMode">八度写法
+    <select id="octMode">
+      <option value="1" selected>中央C = C-1（中国教材·小字一组）</option>
+      <option value="4">中央C = C-4（国际标准）</option>
+      <option value="3">中央C = C-3（雅马哈等）</option>
+    </select>
+  </label>
+  <label for="a4">标准音 A =
+    <input id="a4" type="number" min="415" max="466" step="1" value="440"> Hz
+  </label>
+  <label for="sens">灵敏度
+    <input id="sens" type="range" min="1" max="10" value="6">
+  </label>
+</div>
+
+<script>
+const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLATS = {1:'D♭',3:'E♭',6:'G♭',8:'A♭',10:'B♭'};
+const SOLF  = ['do','#do','re','#re','mi','fa','#fa','sol','#sol','la','#la','si'];
+const JP    = ['1','#1','2','#2','3','4','#4','5','#5','6','#6','7'];
+
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('tyzp-' + k); return v === null ? d : v; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('tyzp-' + k, v); } catch {} }
+};
+$('octMode').value = store.get('oct', '1');
+$('a4').value = store.get('a4', '440');
+$('sens').value = store.get('sens', '6');
+['octMode','a4','sens'].forEach(id => $(id).addEventListener('change', () => {
+  store.set({octMode:'oct', a4:'a4', sens:'sens'}[id], $(id).value);
+  if (lastMidi !== null) render(lastMidi, lastCents, lastFreq, true);
+}));
+
+const a4 = () => Math.min(466, Math.max(415, +$('a4').value || 440));
+function label(midi) {
+  const pc = ((midi % 12) + 12) % 12;
+  const sciOct = Math.floor(midi / 12) - 1;          // 60 → 4
+  const n = sciOct - 4 + (+$('octMode').value);
+  return { pc, sciOct, text: NAMES[pc] + '-' + n };
+}
+
+/* ---------- 钢琴键盘 ---------- */
+const piano = $('piano');
+const keyEls = {};
+const isBlack = pc => [1,3,6,8,10].includes(pc);
+(function buildPiano() {
+  const whites = [];
+  for (let m = 21; m <= 108; m++) if (!isBlack(m % 12)) whites.push(m);
+  const w = 100 / whites.length;
+  whites.forEach(m => {
+    const k = document.createElement('div');
+    k.className = 'wk' + (m === 60 ? ' mc' : '');
+    k.dataset.midi = m; piano.appendChild(k); keyEls[m] = k;
+  });
+  for (let m = 21; m <= 108; m++) {
+    if (!isBlack(m % 12)) continue;
+    const idx = whites.indexOf(m - 1);
+    const k = document.createElement('div');
+    k.className = 'bk'; k.dataset.midi = m;
+    k.style.width = (w * 0.62) + '%';
+    k.style.left = ((idx + 1) * w - w * 0.31) + '%';
+    piano.appendChild(k); keyEls[m] = k;
+  }
+  piano.addEventListener('pointerdown', e => {
+    const m = +e.target.dataset.midi; if (!m) return;
+    playTone(m);
+    const f = a4() * Math.pow(2, (m - 69) / 12);
+    commit(m, 0, f);
+  });
+})();
+function centerKey(m) {
+  const el = keyEls[m]; const wrap = piano.parentElement;
+  if (!el || wrap.scrollWidth <= wrap.clientWidth) return;
+  const left = el.offsetLeft - wrap.clientWidth / 2;
+  wrap.scrollTo({ left, behavior: 'smooth' });
+}
+
+/* ---------- 显示 ---------- */
+let lastMidi = null, lastCents = 0, lastFreq = 0, litKey = null;
+function render(midi, cents, freq, quiet) {
+  const L = label(midi);
+  const name = NAMES[L.pc];
+  const acc = name.length > 1;
+  const num = L.text.slice(name.length);
+  $('note').innerHTML = '';
+  const base = document.createElement('span'); base.textContent = name[0];
+  $('note').appendChild(base);
+  if (acc) { const a = document.createElement('span'); a.className = 'acc'; a.textContent = '#'; $('note').appendChild(a); }
+  $('note').appendChild(document.createTextNode(num));
+  $('solfege').textContent = SOLF[L.pc];
+  $('jpNum').textContent = JP[L.pc];
+  const d = L.sciOct - 4;
+  $('dotsUp').textContent = d > 0 ? '•'.repeat(d) : '';
+  $('dotsDown').textContent = d < 0 ? '•'.repeat(-d) : '';
+  $('alt').textContent = FLATS[L.pc] ? '= ' + FLATS[L.pc] + num : '';
+  setCents(cents);
+  $('freq').textContent = freq.toFixed(1) + ' Hz';
+  if (litKey) litKey.classList.remove('hit');
+  litKey = keyEls[midi] || null;
+  if (litKey) { litKey.classList.add('hit'); if (!quiet) centerKey(midi); }
+  $('readout').classList.remove('idle');
+  $('hint').hidden = true;
+}
+function setCents(c) {
+  const cl = Math.max(-50, Math.min(50, c));
+  $('needle').style.left = (50 + cl) + '%';
+  $('cents').textContent = (c > 0 ? '+' : '') + Math.round(c) + ' 音分';
+}
+function commit(midi, cents, freq) {
+  const isNew = midi !== lastMidi || gapSinceLast;
+  lastMidi = midi; lastCents = cents; lastFreq = freq; gapSinceLast = false;
+  render(midi, cents, freq);
+  if (isNew) pushHistory(midi);
+}
+function pushHistory(midi) {
+  const chip = document.createElement('span');
+  chip.className = 'chip'; chip.textContent = label(midi).text;
+  chip.dataset.midi = midi;
+  const h = $('history');
+  h.insertBefore(chip, h.children[1] || null);
+  while (h.children.length > 25) h.lastChild.remove();
+}
+$('clearBtn').onclick = () => { [...$('history').querySelectorAll('.chip')].forEach(c => c.remove()); };
+$('octMode').addEventListener('change', () => {
+  $('history').querySelectorAll('.chip').forEach(c => c.textContent = label(+c.dataset.midi).text);
+});
+
+/* ---------- 试听音 ---------- */
+let ctx = null;
+function getCtx() { if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+function playTone(midi) {
+  const c = getCtx(); const f = a4() * Math.pow(2, (midi - 69) / 12);
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = 'triangle'; o.frequency.value = f;
+  g.gain.setValueAtTime(0.0001, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.3, c.currentTime + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 1.2);
+  o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 1.25);
+}
+
+/* ---------- 音高检测（YIN 算法） ---------- */
+let analyser = null, stream = null, buf = null, running = false;
+let candidate = null, candCount = 0, silentFrames = 0, gapSinceLast = true;
+const MIN_F = 50, MAX_F = 2100;
+
+function yin(data, sr) {
+  const maxLag = Math.floor(sr / MIN_F), minLag = Math.floor(sr / MAX_F);
+  const W = data.length - maxLag;
+  if (W < 256) return -1;
+  const d = new Float32Array(maxLag + 1);
+  for (let tau = 1; tau <= maxLag; tau++) {
+    let s = 0;
+    for (let i = 0; i < W; i++) { const x = data[i] - data[i + tau]; s += x * x; }
+    d[tau] = s;
+  }
+  // 累积平均归一化差分
+  let run = 0; d[0] = 1;
+  for (let tau = 1; tau <= maxLag; tau++) { run += d[tau]; d[tau] = run ? d[tau] * tau / run : 1; }
+  const TH = 0.15;
+  let tau = -1;
+  for (let t = Math.max(2, minLag); t < maxLag; t++) {
+    if (d[t] < TH) { while (t + 1 < maxLag && d[t + 1] < d[t]) t++; tau = t; break; }
+  }
+  if (tau < 0) return -1;
+  const a = d[tau - 1], b = d[tau], c = d[tau + 1];
+  const den = a + c - 2 * b;
+  const shift = den ? (a - c) / (2 * den) : 0;
+  return sr / (tau + shift);
+}
+
+let lastT = 0;
+function loop(t) {
+  if (!running) return;
+  requestAnimationFrame(loop);
+  if (t - lastT < 30) return; lastT = t;
+  analyser.getFloatTimeDomainData(buf);
+  let rms = 0; for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / buf.length);
+  const gate = 0.004 * Math.pow(1.7, 10 - (+$('sens').value)) * 0.35;
+  if (rms < gate) {
+    silentFrames++; candidate = null; candCount = 0;
+    if (silentFrames > 8) { gapSinceLast = true; $('readout').classList.add('idle'); }
+    return;
+  }
+  silentFrames = 0;
+  const f = yin(buf, ctx.sampleRate);
+  if (f <= 0) return;
+  const exact = 69 + 12 * Math.log2(f / a4());
+  const midi = Math.round(exact);
+  if (midi < 21 || midi > 108) return;
+  const cents = (exact - midi) * 100;
+  if (midi === candidate) candCount++; else { candidate = midi; candCount = 1; }
+  if (candCount >= 3) {
+    if (midi !== lastMidi || gapSinceLast) commit(midi, cents, f);
+    else { lastCents = cents; setCents(cents); $('freq').textContent = f.toFixed(1) + ' Hz'; $('readout').classList.remove('idle'); }
+  }
+}
+
+async function startMic() {
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    showError('浏览器不允许在这个地址使用麦克风。请用 https:// 网址打开（比如 GitHub Pages），或者在电脑上用 localhost 打开。');
+    return;
+  }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  } catch (e) {
+    showError('没有拿到麦克风权限。请在浏览器地址栏左边的图标里允许麦克风，然后再点「开始听音」。');
+    return;
+  }
+  const c = getCtx();
+  const src = c.createMediaStreamSource(stream);
+  analyser = c.createAnalyser(); analyser.fftSize = 4096;
+  src.connect(analyser);
+  buf = new Float32Array(analyser.fftSize);
+  running = true; requestAnimationFrame(loop);
+  $('dot').classList.add('live'); $('statusText').textContent = '正在听…';
+  $('micBtn').textContent = '停止'; $('micBtn').classList.add('on');
+  $('hint').classList.remove('error');
+  $('hint').textContent = '请弹一个音。';
+  try { wake = await navigator.wakeLock?.request('screen'); } catch {}
+}
+let wake = null;
+function stopMic() {
+  running = false;
+  stream?.getTracks().forEach(t => t.stop()); stream = null;
+  $('dot').classList.remove('live'); $('statusText').textContent = '麦克风已关闭';
+  $('micBtn').textContent = '开始听音'; $('micBtn').classList.remove('on');
+  try { wake?.release(); } catch {} wake = null;
+}
+function showError(msg) { $('hint').hidden = false; $('hint').textContent = msg; $('hint').classList.add('error'); $('readout').classList.remove('idle'); }
+$('micBtn').onclick = () => running ? stopMic() : startMic();
+$('fsBtn').onclick = async () => {
+  try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch {}
+};
+</script>
+</body>
+</html>
