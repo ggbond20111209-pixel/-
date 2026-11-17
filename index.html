@@ -67,16 +67,18 @@ button.primary.on { background: var(--surface); color: var(--ink); border-color:
 
 .readout { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; transition: opacity .25s; }
 .readout.idle { opacity: .35; }
-.note {
+.big {
   font-family: var(--font-display); font-weight: 800; line-height: 1;
-  font-size: clamp(88px, 22vw, 260px); letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+  font-size: clamp(120px, 30vw, 320px); font-variant-numeric: tabular-nums;
+  display: flex; flex-direction: column; align-items: center;
 }
-.note .acc { color: var(--accent); }
-.sub { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; justify-content: center; font-size: clamp(20px, 3.4vw, 36px); }
-.solfege { font-family: var(--font-display); font-weight: 700; }
-.jianpu { font-family: var(--font-display); font-weight: 700; display: inline-flex; flex-direction: column; align-items: center; line-height: .9; color: var(--accent); }
-.jianpu .dots { font-size: .5em; letter-spacing: .1em; min-height: .6em; }
-.alt { font-size: .6em; color: var(--muted); }
+.big .acc { color: var(--accent); font-size: .55em; vertical-align: .6em; margin-right: .04em; }
+.big .dots { display: flex; flex-direction: column; align-items: center; gap: .04em; min-height: .14em; }
+.big .dots i { display: block; width: .09em; height: .09em; border-radius: 50%; background: currentColor; }
+.sub { display: flex; gap: 22px; align-items: baseline; flex-wrap: wrap; justify-content: center; font-size: clamp(26px, 4.6vw, 52px); }
+.letter { font-family: var(--font-display); font-weight: 800; color: var(--accent); }
+.solfege { font-family: var(--font-display); font-weight: 700; color: var(--muted); }
+.alt { font-size: .55em; color: var(--muted); }
 
 .meter { width: min(420px, 80%); margin-top: 14px; }
 .meter-track { position: relative; height: 10px; border-radius: 6px; background: linear-gradient(90deg, var(--warn), var(--good) 40%, var(--good) 60%, var(--warn)); opacity: .35; }
@@ -120,10 +122,10 @@ button.primary.on { background: var(--surface); color: var(--ink); border-color:
   <div class="status"><span id="dot" class="dot"></span><span id="statusText">麦克风未开启</span></div>
   <div class="freq" id="freq">— Hz</div>
   <div class="readout idle" id="readout">
-    <div class="note" id="note">C-1</div>
+    <div class="big" id="big" aria-label="简谱"><span class="dots" id="dotsUp"></span><span id="jpNum">1</span><span class="dots" id="dotsDown"></span></div>
     <div class="sub">
+      <span class="letter" id="note">C-1</span>
       <span class="solfege" id="solfege">do</span>
-      <span class="jianpu" id="jianpu"><span class="dots" id="dotsUp"></span><span id="jpNum">1</span><span class="dots" id="dotsDown"></span></span>
       <span class="alt" id="alt"></span>
     </div>
     <div class="meter" aria-hidden="true">
@@ -224,16 +226,15 @@ function render(midi, cents, freq, quiet) {
   const name = NAMES[L.pc];
   const acc = name.length > 1;
   const num = L.text.slice(name.length);
-  $('note').innerHTML = '';
-  const base = document.createElement('span'); base.textContent = name[0];
-  $('note').appendChild(base);
-  if (acc) { const a = document.createElement('span'); a.className = 'acc'; a.textContent = '#'; $('note').appendChild(a); }
-  $('note').appendChild(document.createTextNode(num));
+  $('note').textContent = L.text;
   $('solfege').textContent = SOLF[L.pc];
-  $('jpNum').textContent = JP[L.pc];
+  const jp = $('jpNum'); jp.innerHTML = '';
+  if (acc) { const a = document.createElement('span'); a.className = 'acc'; a.textContent = '#'; jp.appendChild(a); }
+  jp.appendChild(document.createTextNode(JP[L.pc].slice(-1)));
   const d = L.sciOct - 4;
-  $('dotsUp').textContent = d > 0 ? '•'.repeat(d) : '';
-  $('dotsDown').textContent = d < 0 ? '•'.repeat(-d) : '';
+  const dots = (el, n) => { el.innerHTML = ''; for (let i = 0; i < n; i++) el.appendChild(document.createElement('i')); };
+  dots($('dotsUp'), Math.max(0, d));
+  dots($('dotsDown'), Math.max(0, -d));
   $('alt').textContent = FLATS[L.pc] ? '= ' + FLATS[L.pc] + num : '';
   setCents(cents);
   $('freq').textContent = freq.toFixed(1) + ' Hz';
