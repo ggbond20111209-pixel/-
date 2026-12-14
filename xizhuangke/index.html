@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>会跳舞的西装客</title>
+<meta name="description" content="会跳舞的西装客粉丝纪念站：27 支舞的合集，和关于他的一点介绍。">
+<meta name="theme-color" content="#0b0809">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238a1c2e'/%3E%3Cpath d='M22 14l10 9 10-9 6 6-9 11 5 19H20l5-19-9-11z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/noto-sc-900.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* 字体放在自己服务器上（只含页面用到的字，共约 80KB）。改了页面文字后要重新跑一次 工具/fonts.py */
+@font-face{font-family:"Noto Sans SC";font-weight:900;font-display:swap;src:url(fonts/noto-sc-900.woff2) format("woff2")}
+@font-face{font-family:"Onest";font-weight:500;font-display:swap;src:url(fonts/onest-500.woff2) format("woff2")}
+@font-face{font-family:"Onest";font-weight:700;font-display:swap;src:url(fonts/onest-700.woff2) format("woff2")}
+
+/* 版式：手机单列的“官网”。黑色首屏大片，往下每一段是一张圆角的“纸”，一张压着一张叠上来。
+   话题数据、他是谁、足迹这几段只是介绍，不通向播放器；
+   看视频只有“合集”一个地方：一张大图、一排圆形分类（精选、全部、红西装……）、这一类的九宫格。 */
+:root{
+  --black:#0b0809; --ink:#1c1216; --body:#4b4044; --mute:#877a7f; --line:#e7e0e2;
+  --paper:#f5f2f3; --white:#ffffff; --wine:#8a1c2e; --rose:#f2a7b3; --hot:#ff4d5e;
+  --d:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --t:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+  --n:"Onest","PingFang SC",sans-serif;
+  --e:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--black);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html.lock{overflow:hidden}
+body{position:relative;margin:0 auto;max-width:480px;touch-action:manipulation;background:var(--black);color:var(--ink);font-family:var(--t);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:pointer;text-align:left}
+a,button{-webkit-tap-highlight-color:transparent}
+svg,img{display:block}
+.tap{transition:transform .25s var(--e)}
+.tap:active{transform:scale(.965)}
+
+/* 导航 */
+.nav{position:absolute;z-index:4;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;height:calc(52px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 10px 0 20px;color:#fff}
+.nav b{font:900 18px var(--d);letter-spacing:.02em}
+.sub{position:fixed;left:0;right:0;top:0;z-index:5;margin:0 auto;max-width:480px;display:flex;align-items:center;gap:10px;height:calc(50px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 20px 0;transform:translateY(-110%);transition:transform .4s var(--e);background:rgba(11,8,9,.82);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);color:#fff;border-bottom:1px solid rgba(255,255,255,.12)}
+.sub.on{transform:none}
+.sub b{font-size:16px;font-weight:600;white-space:nowrap}
+.sub span{font-size:13px;color:rgba(255,255,255,.56);white-space:nowrap;transition:opacity .25s,transform .25s var(--e)}
+.sub span.sw{opacity:0;transform:translateY(6px)}
+.sub .pill{margin-left:auto}
+.sub .prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--wine),var(--hot));transform-origin:0 50%;transform:scaleX(0)}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:999px;font-weight:600;white-space:nowrap}
+.sub .pill{height:30px;padding:0 15px;background:var(--wine);font-size:13px}
+
+/* 首屏：一条视频铺满整个屏幕（六个场景事先拼成了一个文件，场景之间是叠化过渡，首尾画面相同所以循环接得上）。
+   导航和字都压在视频上面；视频上面不放毛玻璃这类费性能的效果 */
+.hero{position:relative;height:100vh;height:100svh;min-height:520px;max-height:1100px;overflow:hidden;background:var(--black);color:#fff}
+.hero video{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(rgba(11,8,9,.62),rgba(11,8,9,.1) 20%,transparent 40%,rgba(11,8,9,.96))}
+.heroTop{position:absolute;z-index:2;left:16px;right:16px;top:calc(60px + env(safe-area-inset-top,0px));display:flex;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 13px;border-radius:16px;background:rgba(11,8,9,.6);font-size:13px;white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--hot);animation:pulse 1.6s ease-in-out infinite}
+.chip b{font:700 14px var(--n)}
+.cue{position:absolute;z-index:2;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px));width:44px;height:34px;margin-left:-22px;display:flex;align-items:center;justify-content:center;animation:bob 1.8s ease-in-out infinite}
+.heroTxt{position:absolute;z-index:2;left:24px;right:24px;bottom:calc(60px + env(safe-area-inset-bottom,0px));will-change:transform,opacity}
+.eyebrow{margin:0 0 12px;font-size:15px;font-weight:600;color:var(--wine);letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:"";width:18px;height:2px;border-radius:1px;background:currentColor}
+.hero .eyebrow{color:var(--rose);margin-bottom:10px}
+h1{margin:0;font:900 44px/1.14 var(--d);font-size:clamp(36px,11.7vw,52px);letter-spacing:-.01em}
+.hero p.lede{margin:12px 0 0;font-size:17px;line-height:1.6;color:rgba(255,255,255,.8)}
+.cta{display:flex;align-items:center;gap:22px;margin-top:20px}
+.cta .pill{position:relative;height:50px;padding:0 28px;background:#fff;color:var(--ink);font-size:16px}
+.cta .pill::after{content:"";position:absolute;inset:0;border-radius:inherit;animation:ring 2.4s ease-out infinite}
+.cta .more{font-size:16px;color:var(--rose)}
+
+/* 通用段落：每段是一张压在上一段上面的圆角纸 */
+section,footer{position:relative;border-radius:30px 30px 0 0;margin-top:-30px}
+section{padding:78px 24px 108px;scroll-margin-top:50px;background:var(--white);box-shadow:0 -14px 34px -18px rgba(11,8,9,.28)}
+h2{margin:0;font:900 37px/1.18 var(--d);font-size:clamp(30px,9.9vw,44px);letter-spacing:-.01em}
+.ln{display:block;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+.ln>span{display:block}
+.txt{margin:20px 0 0;font-size:17px;line-height:1.75;color:var(--body)}
+.paper{background:var(--paper)}
+.dark{background:var(--black);color:#fff}
+.dark .eyebrow{color:var(--rose)}
+
+/* 话题数据 */
+.topic{background:var(--black);color:#fff;padding:8px 24px 116px;border-radius:0;margin-top:0;box-shadow:none;border-top:1px solid rgba(255,255,255,.12);overflow:hidden}
+.topic::before{content:"";position:absolute;right:-180px;top:-40px;width:460px;height:460px;border-radius:50%;background:radial-gradient(closest-side,rgba(190,40,66,.62),rgba(138,28,46,.24) 55%,transparent);animation:drift 12s ease-in-out infinite alternate;pointer-events:none}
+.topic>*{position:relative}
+.asof{display:inline-flex;align-items:center;gap:8px;height:30px;padding:0 13px;border-radius:15px;border:1px solid rgba(255,255,255,.24);font-size:13px;color:rgba(255,255,255,.82);margin-top:48px;background:rgba(11,8,9,.3)}
+.asof i{width:7px;height:7px;border-radius:50%;background:var(--hot);animation:pulse 1.6s ease-in-out infinite}
+.topic .tag{margin:22px 0 0;font:900 21px var(--d)}
+.bignum{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+.bignum b{font:700 118px/1.05 var(--n);font-size:clamp(92px,31.4vw,142px);letter-spacing:-.045em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff 30%,#f6c9d0);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.bignum span{font:900 42px var(--d);font-size:clamp(34px,11.2vw,50px);color:var(--rose)}
+.topic .unit{margin:0;font-size:17px;color:rgba(255,255,255,.72)}
+.topic .cmp{margin:18px 0 0;font:900 24px/1.35 var(--d);font-size:clamp(20px,6.4vw,28px)}
+.goal{margin-top:34px}
+.goal .track{height:10px;border-radius:5px;background:rgba(255,255,255,.14)}
+.goal .fill{position:relative;height:100%;width:99.5%;border-radius:5px;background:linear-gradient(90deg,var(--wine),#ff5a6e);transition:width 1.8s var(--e)}
+.goal .fill::after{content:"";position:absolute;right:-5px;top:-4px;width:18px;height:18px;border-radius:50%;background:#fff;animation:ring2 1.8s ease-out infinite}
+.goal .row{display:flex;justify-content:space-between;margin-top:12px;font-size:13px;color:rgba(255,255,255,.62)}
+.goal .row b{font:700 13px var(--n);color:#fff}
+.mq{margin:34px -24px 0;overflow:hidden;white-space:nowrap;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.mq+.mq{margin-top:8px}
+.mq div{display:inline-flex;gap:8px;padding-right:8px;animation:mq 30s linear infinite}
+.mq.r div{animation-direction:reverse;animation-duration:38s}
+.mq span{height:34px;padding:0 14px;border-radius:17px;background:rgba(255,255,255,.1);font-size:14px;display:inline-flex;align-items:center}
+.mq.r span{background:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:rgba(255,255,255,.78)}
+.src{display:inline-block;margin-top:26px;font-size:16px;color:var(--rose)}
+
+/* 他是谁：三张叠着的照片，滚到这里时像扇子一样展开 */
+.stack{--w:min(42vw,200px);position:relative;height:calc(var(--w)*1.443 + 58px);margin:34px 0 4px}
+.stack div{position:absolute;left:50%;top:12px;width:var(--w);height:calc(var(--w)*1.443);margin-left:calc(var(--w)/-2);border-radius:18px;overflow:hidden;border:5px solid #fff;background:#ddd;box-shadow:0 22px 40px -20px rgba(28,18,22,.55);transition:transform .9s var(--e)}
+.stack img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(1.16)}
+.stack div:nth-child(1){transform:translateX(-48%) rotate(-8deg)}
+.stack div:nth-child(2){transform:translateX(48%) rotate(7deg);transition-delay:.08s}
+.stack div:nth-child(3){transform:translateY(10px) rotate(-1.5deg);transition-delay:.16s}
+.stack em{position:absolute;left:8px;bottom:8px;height:22px;padding:0 8px;border-radius:11px;background:rgba(0,0,0,.5);color:#fff;font-size:11px;line-height:22px;font-style:normal}
+.stats{display:grid;grid-template-columns:1fr 1fr;margin-top:30px;border-top:1px solid var(--line)}
+.stats div{padding:20px 0 18px;border-bottom:1px solid var(--line)}
+.stats div:nth-child(odd){border-right:1px solid var(--line)}
+.stats div:nth-child(even){padding-left:20px}
+.stats b{display:block;font:700 44px/1 var(--n);font-size:clamp(36px,11.7vw,52px);letter-spacing:-.03em}
+.stats b i{font-style:normal}
+.stats b small{font:600 15px var(--t);letter-spacing:0;margin-left:4px}
+.stats span{display:block;margin-top:8px;font-size:13px;color:var(--mute)}
+
+/* 合集（用的是原来衣柜那套样子）：一张大图，后面垫一块跟着分类变色的色块；
+   大图下面一排圆形小图就是分类（精选也是其中一个）；再下面是这一类的九宫格 */
+.lookWrap{position:relative;margin-top:34px}
+.lookWrap::before{content:"";position:absolute;left:-10px;right:14px;top:-10px;bottom:18px;border-radius:32px;background:var(--lc,#f2a7b3);transform:rotate(-3deg);transition:background .5s,transform .7s var(--e)}
+.lookWrap.alt::before{transform:rotate(2.5deg)}
+.look{position:relative;display:block;width:100%;height:min(114.7vw,560px);border-radius:28px;overflow:hidden;background:#111;color:#fff;box-shadow:0 26px 40px -26px rgba(28,18,22,.7)}
+.look img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:translateY(var(--py,0px)) scale(1.14);transition:opacity .45s}
+.look img.out{opacity:0}
+.look::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(rgba(0,0,0,.22),transparent 24%,transparent 50%,rgba(0,0,0,.8));pointer-events:none}
+.look em{position:absolute;z-index:1;left:16px;top:16px;height:28px;padding:0 12px;border-radius:14px;background:rgba(0,0,0,.45);font-size:13px;line-height:28px;font-style:normal}
+.look .lk{position:absolute;z-index:1;left:20px;right:88px;bottom:20px;transition:opacity .25s}
+.look .lk b{display:block;font:900 26px/1.2 var(--d)}
+.look .lk small{display:block;margin-top:6px;font-size:14px;line-height:1.5;opacity:.88}
+.look u{position:absolute;z-index:1;right:16px;bottom:18px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;padding-left:4px}
+.sw{display:flex;justify-content:space-between;margin-top:28px}
+.sw button{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(14.6vw,66px);font-size:12px;color:var(--mute);text-align:center;white-space:nowrap;transition:color .25s}
+.sw i{display:block;width:min(13vw,58px);height:min(13vw,58px);border-radius:50%;overflow:hidden;background:var(--paper);box-shadow:0 0 0 2px var(--white),0 0 0 3px var(--line);transition:box-shadow .25s,transform .3s var(--e)}
+.sw i img{width:100%;height:100%;object-fit:cover;object-position:50% 26%;transform:scale(1.5)}
+.sw button:active i{transform:scale(.92)}
+.sw .on{color:var(--ink);font-weight:600}
+.sw .on i{box-shadow:0 0 0 3px var(--white),0 0 0 5.5px var(--c,var(--wine));transform:scale(1.06)}
+.lookcap{text-align:center;margin-top:22px;transition:opacity .25s,transform .35s var(--e)}
+.lookcap.sw2{opacity:0;transform:translateY(8px)}
+.lookcap b{display:block;font:900 23px var(--d)}
+.lookcap span{display:block;margin-top:6px;font-size:14px;color:var(--mute)}
+
+/* 足迹 */
+.places{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px}
+.pl{position:relative;display:block;border-radius:22px;overflow:hidden;background:#222;height:min(42.7vw,210px);color:#fff}
+.pl.tall{grid-row:span 2;height:auto}
+.pl.wide{grid-column:span 2;height:min(45.3vw,224px)}
+.pl img{width:100%;height:100%;object-fit:cover;object-position:50% 34%;transform:translateY(var(--py,0px)) scale(1.18)}
+.pl::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.78))}
+.pl div{position:absolute;z-index:1;left:14px;right:12px;bottom:12px;display:flex;align-items:flex-end;justify-content:space-between}
+.pl p{margin:0}
+.pl b{display:block;font:900 20px var(--d)}
+.pl span{display:block;font:500 12px var(--n);opacity:.8;margin-top:2px}
+
+/* 合集里的“看过几支”和九宫格 */
+.seen{margin:16px 0 0}
+.seen p{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.seen p b{font:700 14px var(--n);color:var(--wine)}
+.seen div{height:4px;border-radius:2px;background:var(--paper);overflow:hidden}
+.seen i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--wine),var(--hot));transition:width .8s var(--e)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:22px}
+.grid button{position:relative;aspect-ratio:3/4;border-radius:14px;overflow:hidden;background:var(--paper);color:#fff}
+.grid img{width:100%;height:100%;object-fit:cover;object-position:50% 34%;transform:scale(1.14)}
+.grid button::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,rgba(0,0,0,.68))}
+.grid b{position:absolute;z-index:1;left:8px;right:6px;bottom:7px;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid span{position:absolute;z-index:1;right:6px;top:6px;height:18px;padding:0 6px;border-radius:9px;background:rgba(0,0,0,.42);font:500 11px/18px var(--n)}
+.grid .was::before{content:"看过";position:absolute;z-index:1;left:6px;top:6px;height:18px;padding:0 6px;border-radius:9px;background:var(--wine);font-size:10px;line-height:18px}
+.grid i{position:absolute;z-index:1;right:7px;bottom:7px;display:flex;align-items:center;gap:3px;font:500 11px/1 var(--n);font-style:normal}
+.grid .hasL b{right:40px}
+.all{display:flex;margin:26px auto 0;height:48px;width:max-content;padding:0 26px;border:1.5px solid var(--ink);font-size:16px}
+
+/* 致谢 */
+.thanks{background:var(--wine);color:#fff;padding:88px 24px 120px;overflow:hidden}
+.thanks::before{content:"";position:absolute;inset:0;background:url(img/hero-2.jpg) 50% 30%/cover;opacity:.2;mix-blend-mode:luminosity;animation:slowzoom 20s ease-in-out infinite alternate}
+.thanks::after{content:"“";position:absolute;right:14px;top:-34px;font:900 260px/1 var(--d);color:rgba(255,255,255,.1);pointer-events:none}
+.thanks>*{position:relative;z-index:1}
+.thanks .eyebrow{color:var(--rose)}
+.thanks h2{font-size:clamp(32px,10.6vw,47px)}
+.thanks p.say{margin:22px 0 0;font-size:17px;line-height:1.75;color:rgba(255,255,255,.86)}
+.sign{margin-top:26px;font-size:14px;color:rgba(255,255,255,.62);display:flex;align-items:center;gap:10px}
+.sign::before{content:"";width:28px;height:1px;background:currentColor}
+.again{display:inline-flex;margin-top:34px;height:48px;padding:0 24px;background:#fff;color:var(--wine);font-size:16px}
+
+/* 页脚 */
+footer{background:var(--paper);padding:20px 24px 44px;font-size:13px;color:var(--mute)}
+footer details{border-bottom:1px solid var(--line)}
+footer summary{display:flex;justify-content:space-between;align-items:center;height:52px;color:var(--ink);font-size:15px;list-style:none;cursor:pointer}
+footer summary::-webkit-details-marker{display:none}
+footer summary::after{content:"+";font-size:18px;color:var(--mute);transition:transform .3s var(--e)}
+footer details[open] summary::after{transform:rotate(45deg)}
+footer details div{padding:0 0 16px;line-height:1.8;font-size:14px;color:var(--body)}
+footer details a{display:block;padding:6px 0;color:var(--ink)}
+footer p{margin:18px 0 0;line-height:1.8}
+
+@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes pulse{50%{opacity:.25}}
+@keyframes bob{0%,100%{transform:translateY(0);opacity:.9}50%{transform:translateY(6px);opacity:.45}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%,100%{box-shadow:0 0 0 14px rgba(255,255,255,0)}}
+@keyframes ring2{0%{box-shadow:0 0 0 0 rgba(255,90,110,.7)}70%,100%{box-shadow:0 0 0 12px rgba(255,90,110,0)}}
+@keyframes drift{to{transform:translate(-70px,50px) scale(1.15)}}
+@keyframes slowzoom{from{transform:scale(1.02)}to{transform:scale(1.16) translateY(-2%)}}
+@keyframes cellIn{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+@keyframes fadeUp{from{opacity:0;transform:scale(.96)}}
+@keyframes burst{0%{transform:scale(.3) rotate(-14deg);opacity:0}18%{transform:scale(1.2) rotate(-8deg);opacity:1}40%{transform:scale(1) rotate(-8deg);opacity:1}100%{transform:translateY(-70px) scale(1.15) rotate(-8deg);opacity:0}}
+@keyframes eq{0%,100%{height:4px}50%{height:12px}}
+
+/* 滚动出现：整块从下面浮上来；大标题一行一行从遮罩里升起来；成组的东西一个接一个 */
+.anim .rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .8s var(--e)}
+.anim .rv.in{opacity:1;transform:none}
+.anim h1.rv,.anim h2.rv{opacity:1;transform:none}
+.anim .rv .ln>span{transform:translateY(108%);transition:transform .9s var(--e);transition-delay:calc(var(--i)*90ms)}
+.anim .rv.in .ln>span{transform:none}
+.anim .stack:not(.in) div{transform:translateY(24px) rotate(0deg) scale(.9)}
+.anim .places .pl{opacity:0;transform:translateY(22px) scale(.96);transition:opacity .6s,transform .8s var(--e);transition-delay:calc(var(--i)*80ms)}
+.anim .places.in .pl{opacity:1;transform:none}
+.anim .stats div{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .7s var(--e);transition-delay:calc(var(--i)*70ms)}
+.anim .stats.in div{opacity:1;transform:none}
+.anim .goal .fill:not(.in){width:0}
+.anim .grid.fresh button{animation:cellIn .55s var(--e) both;animation-delay:calc(var(--i)*32ms)}
+@media (prefers-reduced-motion:reduce){.mq div,.asof i,.chip i,.cta .pill::after,.cue,.goal .fill::after,.topic::before,.thanks::before{animation:none}}
+
+/* ───── 全屏播放器 ─────
+   一支视频占满屏。顶上一排小段是这份片单的进度；手指上下拖，画面跟着走，下一支的封面从底下跟上来。
+   右边两个圆钮：点赞（数字是所有访客加起来的）、片单。底部可以拖动进度。 */
+.pv{position:fixed;z-index:30;inset:0;background:#000;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;transition:opacity .22s,transform .22s var(--e)}
+.pv.out{opacity:0;transform:scale(.97)}
+.pv.fadeIn{animation:fadeUp .3s var(--e)}
+.pvBg{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(30px) brightness(.42)}
+.pvIn{position:absolute;left:0;right:0;top:0;bottom:0;margin:0 auto;width:min(100%,calc(100vh*.5625));overflow:hidden;background:#000}
+.pvStage{position:absolute;inset:0;z-index:1;will-change:transform}
+.pv video,.pvPeek{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.pvPeek{z-index:2;will-change:transform;background:#000}
+.pvShade{position:absolute;z-index:3;inset:0;pointer-events:none;background:linear-gradient(rgba(0,0,0,.55),transparent 18%,transparent 58%,rgba(0,0,0,.82))}
+.pvShade::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.3);opacity:0;transition:opacity .3s}
+.pv.paused .pvShade::after{opacity:1}
+.pvTap{position:absolute;z-index:4;inset:0}
+.pvTop{position:absolute;z-index:5;left:0;right:0;top:calc(8px + env(safe-area-inset-top,0px));padding:0 10px}
+.pvSegs{display:flex;gap:3px;padding:0 4px}
+.pvSegs i{flex:1;height:2.5px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}
+.pvSegs u{display:block;height:100%;width:0;background:#fff}
+.pvRow{display:flex;align-items:center;justify-content:space-between;margin-top:4px}
+.pvRow button{width:46px;height:46px;display:flex;align-items:center;justify-content:center}
+.pvRow span{font:700 14px var(--n);letter-spacing:.02em;display:flex;align-items:center;gap:8px}
+.pvRow span b{font:600 13px var(--t);padding:3px 9px;border-radius:10px;background:rgba(255,255,255,.18)}
+.pvSide{position:absolute;z-index:5;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(176px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;align-items:center}
+.pvSide button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:rgba(255,255,255,.9);text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.pvSide button u{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;transition:transform .25s var(--e),background .25s}
+.pvSide button:active u{transform:scale(.88)}
+#pvFav.on u{background:#fff;animation:pop .4s var(--e)}
+#pvFav.on path{fill:var(--hot);stroke:var(--hot)}
+.pvInfo{position:absolute;z-index:5;left:calc(20px + env(safe-area-inset-left,0px));right:calc(92px + env(safe-area-inset-right,0px));bottom:calc(56px + env(safe-area-inset-bottom,0px));pointer-events:none;transition:opacity .25s,transform .35s var(--e)}
+.pvInfo.sw{opacity:0;transform:translateY(12px)}
+.pvChips{display:flex;flex-wrap:wrap;gap:4px 12px;margin-bottom:8px}
+.pvChips span{font-size:15px;font-weight:600;text-shadow:0 1px 8px rgba(0,0,0,.55)}
+.pvInfo b{display:block;font:900 28px/1.2 var(--d);text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.pvArrows{position:absolute;z-index:5;right:14px;bottom:60px;display:none;flex-direction:column;gap:10px}
+.pvArrows button{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;transition:transform .2s var(--e),background .2s}
+.pvArrows button:hover{background:rgba(255,255,255,.34)}
+.pvArrows button:active{transform:scale(.88)}
+.pvNext{position:absolute;z-index:5;right:calc(12px + env(safe-area-inset-right,0px));bottom:calc(56px + env(safe-area-inset-bottom,0px));width:66px;text-align:center;font-size:11px;color:rgba(255,255,255,.85)}
+.pvNext u{display:block;width:58px;height:78px;margin:0 auto 5px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 10px 20px -8px rgba(0,0,0,.7);transition:transform .25s var(--e)}
+.pvNext:active u{transform:scale(.92)}
+.pvNext img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(1.2)}
+.pvNext b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvScrub{position:absolute;z-index:5;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);height:44px;padding:0 16px;display:flex;align-items:center;gap:10px;font:500 12px var(--n);color:rgba(255,255,255,.8);touch-action:none}
+.pvScrub span{min-width:28px;font-variant-numeric:tabular-nums}
+.pvScrub span:last-child{text-align:right}
+.pvBar{position:relative;flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.26);transition:height .2s}
+.pvBar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:2px;background:#fff}
+.pvBar i::after{content:"";position:absolute;right:-6px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:#fff;transform:scale(0);transition:transform .2s var(--e)}
+.pvScrub.on .pvBar{height:6px}
+.pvScrub.on .pvBar i::after,.pv.paused .pvBar i::after{transform:scale(1)}
+.pvBig{position:absolute;z-index:4;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;padding-left:6px;pointer-events:none}
+.pv.paused .pvBig{display:flex;animation:pop .3s var(--e)}
+.pvSpin{position:absolute;z-index:4;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin .8s linear infinite;display:none;pointer-events:none}
+.pv.wait:not(.paused) .pvSpin{display:block}
+.pvBurst{position:absolute;z-index:6;width:110px;height:110px;margin:-55px 0 0 -55px;pointer-events:none;animation:burst .9s var(--e) forwards;filter:drop-shadow(0 8px 18px rgba(255,77,94,.5))}
+.pvHint{position:absolute;z-index:6;left:50%;top:42%;transform:translateX(-50%);height:38px;padding:0 18px;border-radius:19px;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);font-size:14px;line-height:38px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}
+.pvHint.on{opacity:1}
+/* 片单：从底下升上来的一张纸 */
+.pvSheetWrap{position:absolute;z-index:8;inset:0}
+.pvSheetBg{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .3s}
+.pvSheet{position:absolute;left:0;right:0;bottom:0;max-height:72%;display:flex;flex-direction:column;background:var(--white);color:var(--ink);border-radius:26px 26px 0 0;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));transform:translateY(102%);transition:transform .42s var(--e)}
+.pvSheetWrap.on .pvSheetBg{opacity:1}
+.pvSheetWrap.on .pvSheet{transform:none}
+.pvSheet{padding:0 0 env(safe-area-inset-bottom,0px);max-height:76%;box-shadow:0 -20px 50px rgba(0,0,0,.4)}
+.pvSheet .hd{position:relative;display:flex;align-items:flex-end;justify-content:space-between;padding:28px 20px 14px;flex:none;border-bottom:1px solid var(--line)}
+.pvSheet .hd::before{content:"";position:absolute;left:50%;top:9px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--line)}
+.pvSheet .hd p{margin:0}
+.pvSheet .hd b{display:block;font:900 22px/1.2 var(--d)}
+.pvSheet .hd em{display:block;margin-top:5px;font:500 13px var(--n);font-style:normal;color:var(--mute)}
+.pvSheet .hd button{height:34px;padding:0 14px;border-radius:17px;background:var(--paper);font-size:13px;font-weight:600}
+.pvSheet .ls{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:6px 10px 14px}
+.pvSheet .row{display:grid;grid-template-columns:26px 48px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;padding:8px 10px;border-radius:16px;transition:background .2s}
+.pvSheet .row:active{background:var(--paper)}
+.pvSheet .row .no{font:500 13px var(--n);color:var(--mute);text-align:center}
+.pvSheet .row u{display:block;width:48px;height:62px;border-radius:10px;overflow:hidden;background:var(--paper)}
+.pvSheet .row img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;transform:scale(1.16)}
+.pvSheet .row .tx b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvSheet .row .tx small{display:block;margin-top:5px;font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pvSheet .row .was{display:inline-block;margin-left:7px;padding:0 6px;height:16px;border-radius:8px;background:var(--paper);font-size:10px;font-weight:400;line-height:16px;color:var(--mute);vertical-align:2px}
+.pvSheet .row .mt{text-align:right;font:500 12px var(--n);color:var(--mute)}
+.pvSheet .row .mt i{display:flex;align-items:center;justify-content:flex-end;gap:3px;font-style:normal;margin-bottom:6px;color:var(--ink)}
+.pvSheet .row .mt em{font-style:normal}
+.pvSheet .row.cur{background:#f8eaed}
+.pvSheet .row.cur .tx b{color:var(--wine)}
+.pvSheet .row.cur .was{display:none}
+.pvSheet .row .eq{display:flex;gap:2.5px;align-items:flex-end;justify-content:center;height:14px}
+.pvSheet .row .eq i{width:3px;border-radius:1.5px;background:var(--wine);animation:eq .7s ease-in-out infinite}
+.pvSheet .row .eq i:nth-child(2){animation-delay:.2s}
+.pvSheet .row .eq i:nth-child(3){animation-delay:.4s}
+.pv.paused .eq i{animation-play-state:paused}
+#pvFavN{font:700 12px var(--n);min-height:14px}
+
+/* 用鼠标的电脑 */
+@media (hover:hover) and (pointer:fine){
+  .pvArrows{display:flex}
+  .pvNext{display:none!important}
+  .pvSide{bottom:186px}
+  .pvIn{box-shadow:0 0 90px rgba(0,0,0,.6)}
+  .grid img,.sw i img{transition:transform .5s var(--e)}
+  .grid button:hover img{transform:scale(1.22)}
+  .sw button:hover{color:var(--ink)}
+  .sw button:hover i img{transform:scale(1.62)}
+  .look u{transition:transform .3s var(--e)}
+  .look:hover u{transform:scale(1.1)}
+  .cta .pill,.all,.again{transition:transform .25s var(--e),box-shadow .25s}
+  .cta .pill:hover,.all:hover,.again:hover{transform:translateY(-2px)}
+  .pvSide button:hover u{background:rgba(255,255,255,.3)}
+  .pvRow button{border-radius:50%;transition:background .2s}
+  .pvRow button:hover{background:rgba(255,255,255,.16)}
+  .pvSheet .row:hover{background:var(--paper)}
+  .pvSheet .row.cur:hover{background:#f8eaed}
+}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <b>西装客</b>
+</div>
+<div class="sub">
+  <b>会跳舞的西装客</b><span id="subSec"></span>
+  <a class="pill tap" href="#all">看合集</a>
+  <i class="prog" id="prog"></i>
+</div>
+
+<header class="hero" id="hero">
+  <video id="heroV" autoplay muted loop playsinline webkit-playsinline x5-playsinline preload="auto" poster="img/hero-2.jpg" src="video/hero-2.mp4"></video>
+  <div class="heroTop">
+    <a class="chip" href="#topic"><i></i>抖音话题 <b>19.9 亿</b>次播放</a>
+  </div>
+  <div class="heroTxt" id="heroTxt">
+    <p class="eyebrow">粉丝纪念站</p>
+    <h1>西装一穿，<br>哪里都是舞台。</h1>
+    <p class="lede">他的 <span class="js-n">27</span> 支舞，都收在这里。</p>
+    <div class="cta"><button class="pill tap" id="start"><svg width="12" height="14" viewBox="0 0 14 16"><path d="M1.5 1.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7z" fill="#1c1216"/></svg>开始看</button><a class="more" href="#who">认识他 ›</a></div>
+  </div>
+  <a class="cue" href="#topic" aria-label="往下看"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></a>
+</header>
+
+<section class="topic" id="topic" data-name="话题数据">
+  <span class="asof"><i></i>截至 2026 年 11 月 25 日</span>
+  <p class="tag">抖音话题 #会跳舞的西装客</p>
+  <div class="bignum"><b data-count="19.9" data-dec="1">19.9</b><span>亿</span></div>
+  <p class="unit">次播放</p>
+  <p class="cmp">差不多全国每个人，<br>都看过 1.4 遍。</p>
+  <div class="goal">
+    <div class="track"><div class="fill"></div></div>
+    <div class="row"><span>离 20 亿只差一点点</span><b>19.9 / 20 亿</b></div>
+  </div>
+  <div class="mq"><div><span>#会跳舞的西装客教学</span><span>#跳舞的西装客</span><span>#会跳舞的西装客吕布</span><span>#爱跳舞的西装客</span><span>#会跳舞的西装客李信</span><span>#会跳舞的西服客</span><span>#会跳舞的西装客教学</span><span>#跳舞的西装客</span><span>#会跳舞的西装客吕布</span><span>#爱跳舞的西装客</span><span>#会跳舞的西装客李信</span><span>#会跳舞的西服客</span></div></div>
+  <div class="mq r"><div><span>#dance</span><span>#感觉至上</span><span>#精神状态belike</span><span>#会跳舞的西装客</span><span>#dance</span><span>#感觉至上</span><span>#精神状态belike</span><span>#会跳舞的西装客</span><span>#dance</span><span>#感觉至上</span><span>#精神状态belike</span><span>#会跳舞的西装客</span><span>#dance</span><span>#感觉至上</span><span>#精神状态belike</span><span>#会跳舞的西装客</span></div></div>
+  <a class="src" href="https://www.douyin.com/hashtag/1729505072472067" target="_blank" rel="noopener">去抖音看这个话题 ›</a>
+</section>
+
+<section class="paper" id="who" data-name="他是谁">
+  <p class="eyebrow">他是谁</p>
+  <h2>别人赶地铁，<br>他赶节拍。</h2>
+  <p class="txt">他总是一身西装，出现在俄罗斯的地铁站、斑马线、超市和电车上。音乐一响就开跳，路人照常赶路，他照常跳。</p>
+  <div class="stack">
+    <div><img loading="lazy" decoding="async" src="img/10.jpg" alt=""><em>地铁大厅</em></div>
+    <div><img loading="lazy" decoding="async" src="img/05.jpg" alt=""><em>跳下楼梯</em></div>
+    <div><img loading="lazy" decoding="async" src="img/02.jpg" alt=""><em>斑马线</em></div>
+  </div>
+  <p class="txt">在抖音，大家叫他“会跳舞的西装客”。这个网站是粉丝做的，想把他的视频好好收在一起。</p>
+  <div class="stats">
+    <div style="--i:0"><b><i data-count="27" class="js-count-n">27</i><small>支</small></b><span>收录的舞</span></div>
+    <div style="--i:1"><b id="total">12:12</b><span>全部看完的时间</span></div>
+    <div style="--i:2"><b><i data-count="5">5</i><small>套</small></b><span>换过的行头</span></div>
+    <div style="--i:3"><b><i data-count="2">2</i><small>个</small></b><span>跳过的国家</span></div>
+  </div>
+</section>
+
+<section id="all" data-name="合集">
+  <p class="eyebrow">合集</p>
+  <h2><span class="js-n">27</span> 支舞，都在这。</h2>
+  <div class="seen" id="seen" hidden><p></p><div><i></i></div></div>
+  <div class="lookWrap" id="lookWrap">
+    <button class="look tap" id="lookPlay" aria-label="播放这一类">
+      <img id="lookA" decoding="async" src="img/02.jpg" alt="">
+      <img id="lookB" class="out" alt="">
+      <em id="lookN"></em>
+      <span class="lk"><b id="lookV"></b><small id="lookD"></small></span>
+      <u><svg width="17" height="19" viewBox="0 0 14 16"><path d="M1.5 1.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7z" fill="#8a1c2e"/></svg></u>
+    </button>
+  </div>
+  <div class="sw" id="sw"></div>
+  <div class="lookcap" id="lookCap"><b id="lookT"></b><span id="lookS"></span></div>
+  <div class="grid" id="grid"></div>
+  <button class="pill all tap" id="more">查看全部 <span class="js-n">27</span> 个</button>
+</section>
+
+<section class="dark" id="places" data-name="足迹">
+  <p class="eyebrow">足迹</p>
+  <h2>从地铁站，<br>一路跳到中国。</h2>
+  <div class="places">
+    <div class="pl tall" data-pl="metro" style="--i:0"><img loading="lazy" decoding="async" src="img/05.jpg" alt=""><div><p><b>地铁</b><span></span></p></div></div>
+    <div class="pl" data-pl="street" style="--i:1"><img loading="lazy" decoding="async" src="img/15.jpg" alt=""><div><p><b>街头</b><span></span></p></div></div>
+    <div class="pl" data-pl="shop" style="--i:2"><img loading="lazy" decoding="async" src="img/06.jpg" alt=""><div><p><b>商店</b><span></span></p></div></div>
+    <div class="pl wide" data-pl="cn" style="--i:3"><img loading="lazy" decoding="async" src="img/08.jpg" alt="" style="object-position:50% 46%"><div><p><b>中国</b><span></span></p></div></div>
+  </div>
+</section>
+
+<section class="thanks" data-name="写在最后">
+  <p class="eyebrow">写在最后</p>
+  <h2>谢谢你，<br>认真跳舞的人。</h2>
+  <p class="say">看了你很久。心情不好的时候，看你跳一段就好了。所以做了这个网站，记一下。</p>
+  <div class="sign">一个看了很久的粉丝</div>
+  <a class="pill again tap" href="#all">回到合集</a>
+</section>
+
+<footer>
+  <details><summary>网站导航</summary><div><a href="#topic">话题数据</a><a href="#who">他是谁</a><a href="#all">合集</a><a href="#places">足迹</a></div></details>
+  <details><summary>关于本站</summary><div>这是粉丝自己做的纪念站，和西装客本人、抖音都没有关系。视频是从抖音上一条条存下来的，有些角上带着转发账号的水印。</div></details>
+  <details><summary>版权说明</summary><div>视频和音乐的版权归原作者所有。本站只做纪念，不作商业用途。</div></details>
+  <p>粉丝自制，仅供纪念，不作商业用途。视频版权归原作者所有。</p>
+  <p><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">闽ICP备2026046225号-1</a></p>
+</footer>
+
+<!-- 全屏播放器 -->
+<div class="pv" id="pv" hidden>
+  <div class="pvBg" id="pvBg"></div>
+  <div class="pvIn">
+  <div class="pvStage" id="pvStage"><video id="pvV" playsinline webkit-playsinline x5-playsinline preload="auto"></video></div>
+  <img class="pvPeek" id="pvPeek" alt="" hidden>
+  <div class="pvShade"></div>
+  <div class="pvTap" id="pvTap"></div>
+  <div class="pvBig"><svg width="30" height="34" viewBox="0 0 14 16"><path d="M1.5 1.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8a.8.8 0 0 0-1.2.7z" fill="#fff"/></svg></div>
+  <div class="pvSpin"></div>
+  <div class="pvTop">
+    <div class="pvSegs" id="pvSegs"></div>
+    <div class="pvRow">
+      <button id="pvX" aria-label="关闭"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <span id="pvN"></span>
+      <button id="pvM" aria-label="静音"><svg id="pvMon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="#fff"/><path d="M15.5 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg><svg id="pvMoff" hidden width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="#fff"/><path d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+    </div>
+  </div>
+  <div class="pvSide">
+    <button id="pvFav" aria-label="喜欢"><u><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M12 20.3S4.5 15.8 4.5 10.2A4.200 4.200 0 0 1 12 7.600a4.200 4.200 0 0 1 7.500 2.600c0 5.600-7.500 10.100-7.500 10.100z"/></svg></u><span id="pvFavN"></span></button>
+    <button id="pvList" aria-label="片单"><u><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></u>片单</button>
+  </div>
+  <div class="pvInfo" id="pvInfo"><div class="pvChips" id="pvChips"></div><b id="pvT"></b></div>
+  <button class="pvNext" id="pvNext" aria-label="下一支"><u><img id="pvNextImg" alt=""></u>下一支<b id="pvNextT"></b></button>
+  <div class="pvArrows" id="pvArrows"><button id="pvUp" aria-label="上一支"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15l7-7 7 7"/></svg></button><button id="pvDown" aria-label="下一支"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button></div>
+  <div class="pvScrub" id="pvScrub"><span id="pvCur">0:00</span><div class="pvBar" id="pvBar"><i id="pvP"></i></div><span id="pvDur">0:00</span></div>
+  <div class="pvHint" id="pvHint"></div>
+  <div class="pvSheetWrap" id="pvSheetWrap" hidden>
+    <div class="pvSheetBg" id="pvSheetBg"></div>
+    <div class="pvSheet"><div class="hd"><p><b id="pvSheetT"></b><em id="pvSheetN"></em></p><button id="pvSheetX">收起</button></div><div class="ls" id="pvSheetG"></div></div>
+  </div>
+  </div>
+</div>
+
+<script>
+// ───── 数据：27 支舞。look 是它属于哪一类，pl 是去过的地方，d 是秒数 ─────
+const V=[
+ {id:'01',t:'步行街',look:'red',pl:['street'],d:31.0},
+ {id:'02',t:'斑马线',look:'red',pl:['street'],d:37.4},
+ {id:'03',t:'站台',look:'black',pl:['metro'],d:14.9},
+ {id:'04',t:'进站口',look:'red',pl:['metro','street'],d:24.4},
+ {id:'05',t:'跳下楼梯',look:'black',pl:['metro'],d:23.0},
+ {id:'06',t:'超市',look:'red',pl:['shop','street','metro'],d:25.9},
+ {id:'07',t:'电车上',look:'black',pl:['street','metro'],d:19.9},
+ {id:'08',t:'汉服',look:'cn',pl:['cn'],d:37.5},
+ {id:'10',t:'地铁大厅',look:'red',pl:['metro'],d:34.2},
+ {id:'11',t:'傍晚广场',look:'red',pl:['street','metro'],d:26.9},
+ {id:'12',t:'车厢',look:'black',pl:['street','metro'],d:21.3},
+ {id:'13',t:'公交站',look:'red',pl:['street','metro'],d:30.1},
+ {id:'14',t:'一盒披萨',look:'black',pl:['street','metro'],d:28.4},
+ {id:'15',t:'落叶小路',look:'red',pl:['street'],d:26.7},
+ {id:'16',t:'老街',look:'cn',pl:['cn','street'],d:24.6},
+ {id:'17',t:'过马路',look:'red',pl:['street','metro'],d:27.7},
+ {id:'18',t:'长影子',look:'black',pl:['street'],d:13.2},
+ {id:'19',t:'最长一支',look:'red',pl:['street','metro'],d:49.6},
+ {id:'20',t:'地下通道',look:'black',pl:['metro','street'],d:19.4},
+ {id:'22',t:'白T恤',look:'extra',pl:['shop','street','metro'],d:28.9},
+ {id:'23',t:'双人舞',look:'black',pl:['metro'],d:30.2},
+ {id:'24',t:'大楼前',look:'black',pl:['street','metro'],d:23.3},
+ {id:'26',t:'服装店',look:'black',pl:['metro','shop'],d:18.9},
+ {id:'27',t:'蝴蝶结',look:'black',pl:['street','metro'],d:37.5},
+ {id:'28',t:'扶梯',look:'black',pl:['metro'],d:25.9},
+ {id:'29',t:'商场门口',look:'red',pl:['street','metro'],d:24.1},
+ {id:'30',t:'交警斗舞',look:'extra',pl:['street'],d:27.3},
+];
+const LOOK={red:'红西装',black:'黑西装',cn:'中国行',extra:'番外'};
+const PLACE={metro:'地铁',street:'街头',shop:'商店',cn:'中国'};
+// 一支视频的标签：#红西装 #街头 这样
+const tags=v=>['#'+LOOK[v.look],...v.pl.map(p=>'#'+PLACE[p])];
+// 合集里的分类。lead 是这一类大图上放的那一支，c 是大图后面色块的颜色
+const CATS=[
+ {k:'pick',t:'精选',s:'不知道看哪支，先看这几支',lead:'02',c:'#f2a7b3'},
+ {k:'all',t:'全部',s:'',lead:'06',c:'#cbc1c5'},
+ {k:'red',t:'红西装',s:'出场最多的一身，配浅蓝衬衫和卡其领带',lead:'01',c:'#8a1c2e'},
+ {k:'black',t:'黑西装',s:'地铁里最常穿的一身，白衬衫，不打领带',lead:'05',c:'#1c1216'},
+ {k:'cn',t:'中国行',s:'换上汉服和唐装，在古城和老街上跳',lead:'08',c:'#d2232a'},
+ {k:'extra',t:'番外',s:'不穿西装的时候：白T恤，还有交警制服',lead:'30',c:'#c6e03a'},
+];
+const PICKS=['02','10','06','30','08'];
+// 几支的一句话介绍，放在大图上
+const TAG={'02':'别人过马路，他在路中间跳完一整段。','10':'人来人往，他在正中间开跳。','06':'左手零食，右手节拍。','30':'穿上反光背心，和搭档一人一段。','08':'换上汉服，袖子一甩也是舞。'};
+
+const $=id=>document.getElementById(id);
+const byId=id=>V.find(v=>v.id===id);
+const fmt=s=>{const r=Math.round(s);return (r/60|0)+':'+String(r%60).padStart(2,'0')};
+const clock=s=>{const r=Math.floor(s);return (r/60|0)+':'+String(r%60).padStart(2,'0')};
+const pad=n=>String(n).padStart(2,'0');
+const HEARTD='M12 20.3S4.5 15.8 4.5 10.2A4.200 4.200 0 0 1 12 7.600a4.200 4.200 0 0 1 7.500 2.600c0 5.600-7.500 10.100-7.500 10.100z';
+// 是不是用鼠标的电脑（有悬停、指针精确）
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+// 网址带 #static，或系统设了“减少动态效果”，就不做动画
+const still=location.hash==='#static'||matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+// 页面上所有“多少支”都从数据里算，不手写
+document.querySelectorAll('.js-n').forEach(e=>e.textContent=V.length);
+document.querySelector('.js-count-n').dataset.count=V.length;
+$('total').textContent=fmt(V.reduce((a,v)=>a+v.d,0));
+
+// 看过哪些、喜欢哪些：记在这台手机的浏览器里，记不了也不影响用
+const keep=(k,set)=>{try{localStorage.setItem(k,JSON.stringify([...set]))}catch(e){}};
+const recall=k=>{try{return new Set(JSON.parse(localStorage.getItem(k)||'[]').filter(byId))}catch(e){return new Set()}};
+const seen=recall('xzk_seen'),fav=recall('xzk_fav');
+const markSeen=id=>{if(!seen.has(id)){seen.add(id);keep('xzk_seen',seen)}};
+
+// ───── 点赞：数字存在服务器上，是所有访客加起来的。每个浏览器有一个随机编号，同一个人对同一支只算一次 ─────
+const me=(()=>{try{let v=localStorage.getItem('xzk_me');if(!/^[0-9a-f]{24}$/.test(v||'')){v=[...crypto.getRandomValues(new Uint8Array(12))].map(b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('xzk_me',v)}return v}catch(e){return ''}})();
+let likes={};
+const likeN=id=>Math.max(likes[id]||0,fav.has(id)?1:0);
+const num=n=>n>=10000?(n/10000).toFixed(1)+'万':String(n);
+const heartSvg=mine=>`<svg width="12" height="12" viewBox="0 0 24 24"><path d="${HEARTD}" fill="${mine?'#ff4d5e':'none'}" stroke="${mine?'#ff4d5e':'currentColor'}" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+fetch('api/likes').then(r=>r.ok?r.json():{}).then(j=>{likes=j&&typeof j==='object'?j:{};renderGrid();if(isOpen())paintFav()}).catch(()=>{});
+
+// ───── 足迹 ─────
+document.querySelectorAll('.pl').forEach(b=>{
+  const L=V.filter(v=>v.pl.includes(b.dataset.pl));
+  b.querySelector('span').textContent=L.length+' 支'+(b.dataset.pl==='cn'?' · 汉服和唐装':'');
+});
+
+// ───── 合集：全站看视频只有这一处。点圆形小图换一类；点大图从那一支开始看；下面是这一类的九宫格 ─────
+CATS[1].s=`${V.length} 支，一支不落`;
+const listFor=k=>k==='all'?V:k==='pick'?PICKS.map(byId):V.filter(v=>v.look===k);
+const labelFor=c=>c.k==='all'?'全部视频':c.t;
+let cat=CATS[0],expanded=false,lookFront=$('lookA'),lookBack=$('lookB');
+const grid=$('grid');
+$('sw').innerHTML=CATS.map(c=>`<button data-k="${c.k}" style="--c:${c.c}"><i><img loading="lazy" decoding="async" src="img/${c.lead}.jpg" alt=""></i>${c.t}</button>`).join('');
+function renderGrid(fresh){
+  const L=listFor(cat.k),short=cat.k==='all'&&!expanded;
+  grid.classList.toggle('fresh',!!fresh);
+  grid.innerHTML=(short?L.slice(0,9):L).map((v,i)=>`<button data-id="${v.id}" class="tap${seen.has(v.id)?' was':''}${likeN(v.id)?' hasL':''}" style="--i:${i%12}"><img loading="lazy" decoding="async" src="img/${v.id}.jpg" alt=""><span>${fmt(v.d)}</span><b>${v.t}</b>${likeN(v.id)?`<i>${heartSvg(fav.has(v.id))}${num(likeN(v.id))}</i>`:''}</button>`).join('');
+  $('more').hidden=!short;
+  const s=$('seen');s.hidden=!seen.size;
+  s.querySelector('p').innerHTML=`你已经看过 <b>${seen.size} / ${V.length}</b> 支`+(seen.size>=V.length?'，全看完了。':'');
+  s.querySelector('i').style.width=(seen.size/V.length*100)+'%';
+}
+function setCat(c,first){
+  cat=c;const i=CATS.indexOf(c),v=byId(c.lead),n=listFor(c.k).length,cap=$('lookCap'),lk=document.querySelector('.look .lk');
+  [...$('sw').children].forEach(b=>b.classList.toggle('on',b.dataset.k===c.k));
+  if(!first){lookBack.src=`img/${c.lead}.jpg`;lookBack.classList.remove('out');lookFront.classList.add('out');[lookFront,lookBack]=[lookBack,lookFront]}
+  $('lookWrap').style.setProperty('--lc',c.c);$('lookWrap').classList.toggle('alt',i%2===1);
+  const fill=()=>{
+    $('lookN').textContent=`${c.t} · ${n} 支`;$('lookV').textContent=v.t;
+    $('lookD').textContent=`${fmt(v.d)} · ${TAG[v.id]||tags(v).join(' ')}`;
+    $('lookT').textContent=c.t;$('lookS').textContent=c.s;cap.classList.remove('sw2');lk.style.opacity=''};
+  if(still||first)fill();else{cap.classList.add('sw2');lk.style.opacity=0;setTimeout(fill,200)}
+  renderGrid(!first);
+}
+$('sw').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&b.dataset.k!==cat.k)setCat(CATS.find(c=>c.k===b.dataset.k))};
+$('lookPlay').onclick=()=>openPlayer(listFor(cat.k),cat.lead,labelFor(cat),$('lookPlay'));
+grid.onclick=e=>{const b=e.target.closest('[data-id]');if(b)openPlayer(listFor(cat.k),b.dataset.id,labelFor(cat),b)};
+$('more').onclick=()=>{expanded=true;renderGrid(true)};
+setCat(CATS[0],true);
+
+// ───── 首屏的“开始看” ─────
+$('start').onclick=e=>openPlayer(V,V[0].id,'全部视频',e.currentTarget);
+
+// ───── 首屏视频 ─────
+const hv=$('heroV'),pv=$('pv');
+const isOpen=()=>!pv.hidden&&!pv.classList.contains('out');
+let heroVis=true;
+const kick=()=>{if(!isOpen()&&heroVis)hv.play().catch(()=>{})};
+
+// ───── 全屏播放器 ─────
+const pvV=$('pvV'),stage=$('pvStage'),peek=$('pvPeek'),sheetWrap=$('pvSheetWrap');
+let PL=[],pi=0,plLabel='',pushed=false,muted=false,forced=false,lastUnforce=0,busy=false,scrubbing=false,lastSwipe=0,hintTimer=0,closeTimer=0,peekTimer=0;
+const pre=document.createElement('video');pre.preload='auto';pre.muted=true;   // 提前把下一支下好
+const H=()=>pv.clientHeight;
+const at=i=>PL[(i+PL.length)%PL.length];
+const micon=()=>{const m=muted||forced;$('pvMon').hidden=m;$('pvMoff').hidden=!m};
+const setMute=m=>{muted=m;forced=false;pvV.muted=m;micon()};
+const hint=(txt,ms)=>{const h=$('pvHint');h.textContent=txt;h.classList.add('on');clearTimeout(hintTimer);hintTimer=setTimeout(()=>h.classList.remove('on'),ms||2600)};
+function tryPlay(){
+  const p=pvV.play();
+  if(p)p.then(()=>pv.classList.remove('paused')).catch(()=>{
+    // 声音默认是开的。只有浏览器硬性不让带声音开播时（比如没点过屏幕就直接打开某一支的链接），
+    // 才先静音播着，访客碰一下屏幕就自动把声音打开，不用去找喇叭按钮
+    if(!pvV.muted){forced=true;pvV.muted=true;micon();pvV.play().then(()=>{pv.classList.remove('paused');hint('点一下屏幕打开声音',5000)}).catch(()=>pv.classList.add('paused'))}
+    else pv.classList.add('paused');
+  });
+}
+const unforce=()=>{if(!forced)return;forced=false;lastUnforce=Date.now();pvV.muted=muted;micon();$('pvHint').classList.remove('on')};
+pv.addEventListener('click',unforce,true);pv.addEventListener('touchend',unforce,true);
+// 把当前这一支的名字、标签、进度段、下一支预告画到界面上
+function paint(){
+  const v=PL[pi],n=at(pi+1),multi=PL.length>1,info=$('pvInfo');
+  $('pvBg').style.backgroundImage=`url(img/${v.id}.jpg)`;
+  $('pvN').innerHTML=`<b>${plLabel}</b>${pi+1} / ${PL.length}`;
+  const fill=()=>{$('pvT').textContent=v.t;
+    $('pvChips').innerHTML=tags(v).map(t=>`<span>${t}</span>`).join('');
+    info.classList.remove('sw')};
+  if(still)fill();else{info.classList.add('sw');setTimeout(fill,160)}
+  $('pvDur').textContent=fmt(v.d);$('pvCur').textContent='0:00';$('pvP').style.width='0';
+  const segs=$('pvSegs');if(segs.children.length!==PL.length)segs.innerHTML=PL.map(()=>'<i><u></u></i>').join('');
+  [...segs.children].forEach((s,k)=>{s.firstChild.style.width=k<pi?'100%':'0'});
+  $('pvNext').hidden=!multi;$('pvArrows').hidden=!multi;$('pvList').hidden=!multi;
+  if(multi){$('pvNextImg').src=`img/${n.id}.jpg`;$('pvNextT').textContent=n.t}
+  paintFav();
+  try{history.replaceState({v:v.id},'','#v'+v.id)}catch(e){}
+}
+function show(i){
+  pi=(i+PL.length)%PL.length;const v=PL[pi];
+  pv.classList.add('wait');pv.classList.remove('paused');
+  pvV.poster=`img/${v.id}.jpg`;pvV.src=`video/${v.id}.mp4`;forced=false;pvV.muted=muted;micon();
+  paint();tryPlay();
+}
+// 换一支：当前画面滑出去，下一支的封面跟着滑进来，然后才真正换视频。dir 1 是下一支，-1 是上一支
+const hidePeek=()=>{clearTimeout(peekTimer);if(!busy){peek.hidden=true;peek.style.transition='none'}};
+function slide(dir,fromDy){
+  if(busy||PL.length<2)return;
+  if(still){show(pi+dir);return}
+  busy=true;clearTimeout(peekTimer);
+  peek.src=`img/${at(pi+dir).id}.jpg`;peek.hidden=false;
+  stage.style.transition=peek.style.transition='none';
+  stage.style.transform=`translateY(${fromDy||0}px)`;peek.style.transform=`translateY(${(fromDy||0)+dir*H()}px)`;
+  peek.offsetHeight;
+  stage.style.transition=peek.style.transition='transform .3s cubic-bezier(.2,.7,.2,1)';
+  stage.style.transform=`translateY(${-dir*H()}px)`;peek.style.transform='translateY(0px)';
+  setTimeout(()=>{show(pi+dir);stage.style.transition='none';stage.style.transform='';busy=false;peekTimer=setTimeout(hidePeek,1500)},310);
+}
+pvV.addEventListener('loadeddata',()=>requestAnimationFrame(()=>hidePeek()));
+
+function openPlayer(list,id,label,from,noPush){
+  const first=!isOpen();
+  PL=list;plLabel=label;clearTimeout(closeTimer);pv.classList.remove('out');
+  if(first&&!noPush){try{history.pushState({v:id},'',location.href);pushed=true}catch(e){}}
+  pv.hidden=false;document.documentElement.classList.add('lock');hv.pause();
+  if(first&&!still){
+    // 画面从被点的那张封面的位置放大到全屏
+    const r=from&&from.getBoundingClientRect?from.getBoundingClientRect():null;
+    if(r&&r.width){const w=innerWidth,h=innerHeight,c=x=>Math.max(0,Math.round(x));
+      pv.style.transition='none';pv.style.clipPath=`inset(${c(r.top)}px ${c(w-r.right)}px ${c(h-r.bottom)}px ${c(r.left)}px round 20px)`;pv.offsetHeight;
+      pv.style.transition='clip-path .5s cubic-bezier(.2,.7,.2,1)';pv.style.clipPath='inset(0px 0px 0px 0px round 0px)';
+      setTimeout(()=>{pv.style.transition='';pv.style.clipPath=''},520);
+    }else{pv.classList.add('fadeIn');setTimeout(()=>pv.classList.remove('fadeIn'),320)}
+  }
+  show(Math.max(0,list.findIndex(v=>v.id===id)));
+  if(first)hint(list.length>1?(fine?'滚轮或右下角按钮换一支 · 双击点赞':'上滑下一支 · 双击点赞'):'双击点赞');
+}
+function closePlayer(fromBack){
+  pvV.pause();closeSheet(true);
+  const done=()=>{pvV.removeAttribute('src');pvV.load();pre.removeAttribute('src');pv.hidden=true;pv.classList.remove('out','paused');peek.hidden=true;stage.style.transform='';pv.style.clipPath='';kick()};
+  document.documentElement.classList.remove('lock');renderGrid();
+  if(still)done();else{pv.classList.add('out');closeTimer=setTimeout(done,230)}
+  if(fromBack)return;
+  if(pushed){pushed=false;history.back()}
+  else{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+}
+const hashId=()=>{const m=location.hash.match(/^#v(\d\d)$/);return m&&byId(m[1])?m[1]:null};
+// 手机上按“返回”是关掉播放器，而不是离开网站
+addEventListener('popstate',()=>{const id=hashId();
+  if(isOpen()&&!id){pushed=false;closePlayer(true)}
+  else if(!isOpen()&&id)openPlayer(V,id,'全部视频',null,true)});
+
+pvV.addEventListener('timeupdate',()=>{
+  if(!pvV.duration||!PL[pi]||!pvV.currentSrc.endsWith(PL[pi].id+'.mp4'))return;
+  const k=pvV.currentTime/pvV.duration,seg=$('pvSegs').children[pi];
+  if(!scrubbing){$('pvP').style.width=(k*100).toFixed(1)+'%';$('pvCur').textContent=clock(pvV.currentTime)}
+  if(seg)seg.firstChild.style.width=(k*100).toFixed(1)+'%';
+  if(k>.6)markSeen(PL[pi].id)});
+pvV.addEventListener('ended',()=>{if(!PL[pi])return;markSeen(PL[pi].id);if(PL.length>1)slide(1);else{pvV.currentTime=0;tryPlay()}});
+pvV.addEventListener('waiting',()=>pv.classList.add('wait'));
+['playing','canplay'].forEach(ev=>pvV.addEventListener(ev,()=>pv.classList.remove('wait')));
+// 服务器带宽小：等当前这支整段都下完了，才去提前下下一支，不跟正在看的抢网速
+pvV.addEventListener('progress',()=>{const b=pvV.buffered,n=at(pi+1);if(!n||PL.length<2||!pvV.duration||!b.length||b.end(b.length-1)<pvV.duration-.5)return;const u=`video/${n.id}.mp4`;if(!pre.src.endsWith(u))pre.src=u});
+pvV.addEventListener('error',()=>{if(pvV.getAttribute('src'))hint('这一支没加载出来，换下一支试试',3500)});
+
+const toggle=()=>{if(pvV.paused){tryPlay()}else{pvV.pause();pv.classList.add('paused')}};
+// 点赞
+const paintFav=()=>{const v=PL[pi];if(!v)return;$('pvFav').classList.toggle('on',fav.has(v.id));$('pvFavN').textContent=likeN(v.id)?num(likeN(v.id)):'点赞'};
+const setFav=(id,on)=>{
+  if(fav.has(id)===on)return;
+  if(on)fav.add(id);else fav.delete(id);keep('xzk_fav',fav);
+  likes[id]=Math.max(0,(likes[id]||0)+(on?1:-1));paintFav();   // 先在自己屏幕上变，再告诉服务器
+  if(me)fetch('api/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,on,v:me})})
+    .then(r=>r.ok?r.json():null).then(j=>{if(j&&j.id){likes[j.id]=j.n;paintFav()}}).catch(()=>{});
+};
+const burst=(x,y)=>{const d=document.createElement('div');d.className='pvBurst';d.style.left=x+'px';d.style.top=y+'px';
+  d.innerHTML=`<svg width="110" height="110" viewBox="0 0 24 24"><path d="${HEARTD}" fill="#ff4d5e"/></svg>`;
+  pv.appendChild(d);setTimeout(()=>d.remove(),950)};
+// 点一下暂停；连点两下是点赞
+let tapT=0,tapTimer=0;
+$('pvTap').addEventListener('click',e=>{if(Date.now()-lastSwipe<400||Date.now()-lastUnforce<400)return;
+  if(Date.now()-tapT<300){clearTimeout(tapTimer);tapT=0;setFav(PL[pi].id,true);if(!still)burst(e.clientX,e.clientY);return}
+  tapT=Date.now();tapTimer=setTimeout(toggle,300)});
+$('pvFav').onclick=()=>{const id=PL[pi].id;setFav(id,!fav.has(id))};
+$('pvX').onclick=()=>closePlayer();
+$('pvM').onclick=()=>{if(Date.now()-lastUnforce<400){hint('声音已打开',1200);return}setMute(!muted);hint(muted?'已静音':'声音已打开',1200)};
+$('pvNext').onclick=()=>slide(1);
+$('pvUp').onclick=()=>slide(-1);$('pvDown').onclick=()=>slide(1);
+// 电脑上用鼠标滚轮或触控板上下滑也能换片。触控板滑一下会连着来很多下，所以攒够一段才算一次，换完歇一会儿
+let wheelAcc=0,wheelAt=0,wheelLock=0;
+pv.addEventListener('wheel',e=>{if(e.target.closest('.pvSheet'))return;e.preventDefault();
+  const now=Date.now();if(now-wheelAt>250)wheelAcc=0;wheelAt=now;
+  if(now<wheelLock)return;
+  wheelAcc+=e.deltaY;
+  if(Math.abs(wheelAcc)>=60){const d=wheelAcc>0?1:-1;wheelAcc=0;wheelLock=now+700;slide(d)}},{passive:false});
+
+// 片单
+function openSheet(){
+  $('pvSheetT').textContent=plLabel;$('pvSheetN').textContent=`${PL.length} 支 · 共 ${fmt(PL.reduce((a,v)=>a+v.d,0))}`;
+  $('pvSheetG').innerHTML=PL.map((v,i)=>{const n=likeN(v.id);return `<button class="row${i===pi?' cur':''}" data-i="${i}"><span class="no">${i===pi?'<span class="eq"><i></i><i></i><i></i></span>':pad(i+1)}</span><u><img loading="lazy" decoding="async" src="img/${v.id}.jpg" alt=""></u><span class="tx"><b>${v.t}${seen.has(v.id)?'<span class="was">看过</span>':''}</b><small>${tags(v).join(' ')}</small></span><span class="mt">${n?`<i>${heartSvg(fav.has(v.id))}${num(n)}</i>`:''}<em>${fmt(v.d)}</em></span></button>`}).join('');
+  sheetWrap.hidden=false;sheetWrap.offsetHeight;sheetWrap.classList.add('on');
+  const cur=$('pvSheetG').querySelector('.cur');if(cur)$('pvSheetG').scrollTop=Math.max(0,cur.offsetTop-140);
+}
+function closeSheet(now){sheetWrap.classList.remove('on');if(now||still)sheetWrap.hidden=true;else setTimeout(()=>{if(!sheetWrap.classList.contains('on'))sheetWrap.hidden=true},420)}
+$('pvList').onclick=openSheet;$('pvSheetBg').onclick=()=>closeSheet();$('pvSheetX').onclick=()=>closeSheet();
+$('pvSheetG').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;closeSheet();if(+b.dataset.i!==pi)show(+b.dataset.i)};
+
+// 拖动进度
+const scrub=$('pvScrub');
+const seekTo=e=>{const r=$('pvBar').getBoundingClientRect(),k=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));
+  if(pvV.duration){pvV.currentTime=k*pvV.duration;$('pvP').style.width=(k*100)+'%';$('pvCur').textContent=clock(k*pvV.duration)}};
+scrub.addEventListener('pointerdown',e=>{scrubbing=true;try{scrub.setPointerCapture(e.pointerId)}catch(_){}scrub.classList.add('on');seekTo(e)});
+scrub.addEventListener('pointermove',e=>{if(scrubbing)seekTo(e)});
+['pointerup','pointercancel'].forEach(ev=>scrub.addEventListener(ev,()=>{scrubbing=false;scrub.classList.remove('on')}));
+
+// 手指上下拖：画面跟着手走，松手时过了一小半或者甩得够快就换一支，不然弹回去
+let ty=0,tx=0,tt=0,drag=-1,dy=0;
+pv.addEventListener('touchstart',e=>{if(busy||e.target.closest('.pvSheetWrap,.pvScrub')){drag=-1;return}
+  const t=e.touches[0];ty=t.clientY;tx=t.clientX;tt=Date.now();drag=0;dy=0},{passive:true});
+pv.addEventListener('touchmove',e=>{if(e.target.closest('.pvSheet'))return;e.preventDefault();if(drag<0)return;
+  const t=e.touches[0],dx=t.clientX-tx;dy=t.clientY-ty;
+  if(!drag){if(Math.abs(dy)<8&&Math.abs(dx)<8)return;drag=Math.abs(dy)>Math.abs(dx)?1:-1;if(drag<0)return;
+    clearTimeout(peekTimer);stage.style.transition=peek.style.transition='none'}
+  if(PL.length<2||still){stage.style.transform=`translateY(${dy*.25}px)`;return}
+  const dir=dy<0?1:-1,src=`img/${at(pi+dir).id}.jpg`;
+  if(!peek.src.endsWith(src))peek.src=src;
+  peek.hidden=false;stage.style.transform=`translateY(${dy}px)`;peek.style.transform=`translateY(${dy+dir*H()}px)`},{passive:false});
+const dragEnd=()=>{if(drag!==1){drag=-1;return}drag=-1;lastSwipe=Date.now();
+  const dir=dy<0?1:-1,far=Math.abs(dy)>H()*.16,fast=Math.abs(dy)>30&&Math.abs(dy)/(Date.now()-tt)>.45;
+  if(PL.length>1&&still&&Math.abs(dy)>56){stage.style.transform='';show(pi+dir);return}
+  if(PL.length>1&&!still&&(far||fast)){slide(dir,dy);return}
+  stage.style.transition=peek.style.transition='transform .28s cubic-bezier(.2,.7,.2,1)';
+  stage.style.transform='';peek.style.transform=`translateY(${dir*H()}px)`;peekTimer=setTimeout(hidePeek,300)};
+pv.addEventListener('touchend',dragEnd);pv.addEventListener('touchcancel',dragEnd);
+addEventListener('keydown',e=>{if(!isOpen())return;
+  if(e.key==='Escape'){if(!sheetWrap.hidden)closeSheet();else closePlayer()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowRight')slide(1);
+  else if(e.key==='ArrowUp'||e.key==='ArrowLeft')slide(-1);
+  else if(e.key===' '){e.preventDefault();toggle()}});
+
+// ───── 滚动时的效果：顶栏进度线和当前段名、首屏的字慢慢淡出、图片在框里慢慢移 ─────
+const heroEl=$('hero'),heroTxt=$('heroTxt'),prog=$('prog'),subBar=document.querySelector('.sub'),pars=[...document.querySelectorAll('.look,.pl')];
+let ticking=false;
+const onScroll=()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;
+  const y=scrollY,max=document.documentElement.scrollHeight-innerHeight,vh=innerHeight;
+  const hh=heroEl.offsetHeight;
+  prog.style.transform=`scaleX(${max>0?Math.min(1,y/max):0})`;
+  subBar.classList.toggle('on',y>hh*.55);   // 小顶栏：滑过首屏一半才出现
+  if(still)return;
+  if(y<hh+60){heroTxt.style.transform=`translateY(${(y*-.16).toFixed(1)}px)`;heroTxt.style.opacity=Math.max(0,1-y/(hh*.62)).toFixed(3)}
+  pars.forEach(el=>{const r=el.getBoundingClientRect();if(r.bottom<-80||r.top>vh+80)return;
+    const py=((r.top+r.height/2-vh/2)*-.06).toFixed(1)+'px';el.querySelectorAll('img').forEach(im=>im.style.setProperty('--py',py))});
+})};
+addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
+if('IntersectionObserver' in window){
+  const sub=$('subSec');let subNow='';
+  const so=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const n=e.target.dataset.name||'';if(n===subNow)return;subNow=n;
+    if(still){sub.textContent=n}else{sub.classList.add('sw');setTimeout(()=>{sub.textContent=subNow;sub.classList.remove('sw')},200)}}),{rootMargin:'-45% 0px -50% 0px'});
+  document.querySelectorAll('section[data-name],#hero').forEach(s=>so.observe(s));
+  // 首屏滑出去就暂停那段视频，省电省流量；滑回来接着放
+  new IntersectionObserver(es=>es.forEach(e=>{heroVis=e.isIntersecting;if(heroVis)kick();else hv.pause()}),{threshold:.05}).observe(heroEl);
+}
+
+// ───── 进场动画：滚到哪，哪段浮现；大标题一行行升起；数字从 0 数上去 ─────
+if(!still&&'IntersectionObserver' in window){
+  document.documentElement.classList.add('anim');
+  document.querySelectorAll('h1,h2').forEach(h=>{h.innerHTML=h.innerHTML.split(/<br\s*\/?>/i).map((l,i)=>`<span class="ln"><span style="--i:${i}">${l}</span></span>`).join('')});
+  const rv=[...document.querySelectorAll('.heroTxt>*,section>*')];
+  rv.forEach(e=>e.classList.add('rv'));
+  const count=el=>{const to=+el.dataset.count,dec=+(el.dataset.dec||0),t0=performance.now(),dur=1800;
+    const step=t=>{const k=Math.min(1,(t-t0)/dur),v=to*(1-Math.pow(1-k,3));el.textContent=v.toFixed(dec);if(k<1)requestAnimationFrame(step)};
+    el.textContent=(0).toFixed(dec);requestAnimationFrame(step)};
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);
+    e.target.classList.add('in');
+    e.target.querySelectorAll('.fill').forEach(f=>f.classList.add('in'));
+    (e.target.matches('[data-count]')?[e.target]:[...e.target.querySelectorAll('[data-count]')]).forEach(count)}),{threshold:.12});
+  rv.forEach(e=>io.observe(e));
+}
+
+// 首屏视频：有些手机浏览器不让自动播，先试一次，不行就等用户第一次碰屏幕时再播
+kick();
+addEventListener('touchstart',kick,{once:true,passive:true});
+addEventListener('click',kick,{once:true});
+
+// 直接打开某一支的链接（网址结尾是 #v05 这种）
+if(hashId())openPlayer(V,hashId(),'全部视频',null,true);
+</script>
+</body>
+</html>
